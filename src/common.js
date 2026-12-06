@@ -314,7 +314,7 @@ function updateEligibleClassesList() {
   const eligibleClasses = getCurrentEligibleClasses();
 
   if (eligibleClasses.length === 0) {
-    grid.innerHTML = '<div class="no-eligible-classes">Please select your car\'s make, model, and year to see eligible classes.</div>'; // eslint-disable-line max-len
+    grid.innerHTML = '<div class="no-eligible-classes">Please select your car\'s make, model, and year to see eligible classes.</div>'; // eslint-disable-line @stylistic/max-len
     return;
   }
 
@@ -9256,7 +9256,7 @@ function hideCustomTooltip() {
 function lookupMakeModelYear() { // eslint-disable-line no-unused-vars
   const makeSelect = document.getElementById('make');
   const makeLength = makeSelect.options.length;
-  for (i = makeLength-1; i >= 0; i--) {
+  for (let i = makeLength-1; i >= 0; i--) {
     makeSelect.remove(i);
   }
   for (const make of Object.keys(allSoloCars)) {
@@ -9273,7 +9273,7 @@ function lookupMakeModelYear() { // eslint-disable-line no-unused-vars
 
   const modelSelect = document.getElementById('model');
   const modelLength = modelSelect.options.length;
-  for (i = modelLength-1; i >= 0; i--) {
+  for (let i = modelLength-1; i >= 0; i--) {
     modelSelect.remove(i);
   }
   for (const model of Object.keys(allSoloCars[makeSelect.value])) {
@@ -9290,7 +9290,7 @@ function lookupMakeModelYear() { // eslint-disable-line no-unused-vars
 
   const yearSelect = document.getElementById('year');
   const yearLength = yearSelect.options.length;
-  for (i = yearLength-1; i >= 0; i--) {
+  for (let i = yearLength-1; i >= 0; i--) {
     yearSelect.remove(i);
   }
   for (var year of Object.keys(allSoloCars[makeSelect.value][modelSelect.value])) { // eslint-disable-line no-var
@@ -9320,7 +9320,7 @@ function lookupMakeModelYear() { // eslint-disable-line no-unused-vars
       }
     }
 
-    subClasses = allSoloCars[providedMake][providedModel][providedYear];
+    const subClasses = allSoloCars[providedMake][providedModel][providedYear];
     for (let i = 0; i < subClasses.length; i++) {
       const tableElement = document.getElementById(subClasses[i]);
       tableElement.classList.add('highlighted');
@@ -9909,7 +9909,7 @@ function checkEligibility(className) {
       const newDiv = document.createElement('div');
       newDiv.setAttribute('id', 'possibleClassesList');
       const specificClass = document.getElementById('specificClass');
-      const possibleClasses = allSoloCars[sessionStorage.getItem('make')][sessionStorage.getItem('model')][sessionStorage.getItem('year')]; // eslint-disable-line max-len
+      const possibleClasses = allSoloCars[sessionStorage.getItem('make')][sessionStorage.getItem('model')][sessionStorage.getItem('year')]; // eslint-disable-line @stylistic/max-len
       let possibleClassesString = '';
       for (let i=0; i<possibleClasses.length; i++) {
         if (i == 0) {
