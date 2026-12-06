@@ -26,8 +26,9 @@
   "homepage": "https://github.com/Bjorn248/scca_classifier#readme",
   "devDependencies": {
     "cssnano": "^9.8.0",
-    "eslint": "^8.57.0",
+    "eslint": "^10.16.0",
     "eslint-config-google": "^0.14.0",
+    "globals": "^17.15.0",
     "html-minifier": "^4.0.0",
     "javascript-natural-sort": "^0.7.1",
     "postcss": "^8.5.24",
