@@ -9733,7 +9733,8 @@ function evalSessionStorage(className) { // eslint-disable-line no-unused-vars
   if (sessionStorage.getItem(indexName)) {
     const menuElement = document.getElementById(
         carFlags[className][sessionStorage.getItem(indexName)]
-            .concat('Menu'));
+            .concat('Menu'),
+    );
 
     menuElement.style.color = '#000000';
     if (sessionStorage.getItem(carFlags[className][sessionStorage.getItem(indexName)]) == 'true') {

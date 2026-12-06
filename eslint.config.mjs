@@ -43,8 +43,8 @@ export default [
 
       // Formatting rules. These rules also come from eslint-config-google
       // 0.14.0, with the same options. ESLint 11 removes them from the core,
-      // thus we use the @stylistic versions.
-      '@stylistic/array-bracket-spacing': ['error', 'never'],
+      // thus we use the @stylistic versions. list-style replaces
+      // array-bracket-spacing and object-curly-spacing.
       '@stylistic/arrow-parens': ['error', 'always'],
       '@stylistic/block-spacing': ['error', 'never'],
       '@stylistic/brace-style': 'error',
@@ -67,13 +67,16 @@ export default [
       '@stylistic/key-spacing': 'error',
       '@stylistic/keyword-spacing': 'error',
       '@stylistic/linebreak-style': 'error',
+      '@stylistic/list-style': ['error', {
+        singleLine: {spacing: 'never'},
+        overrides: {'{}': {singleLine: {spacing: 'never'}}},
+      }],
       '@stylistic/max-len': ['error', {code: 120}],
       '@stylistic/no-mixed-spaces-and-tabs': 'error',
       '@stylistic/no-multi-spaces': 'error',
       '@stylistic/no-multiple-empty-lines': ['error', {max: 2}],
       '@stylistic/no-tabs': 'error',
       '@stylistic/no-trailing-spaces': 'error',
-      '@stylistic/object-curly-spacing': 'error',
       '@stylistic/operator-linebreak': ['error', 'after'],
       '@stylistic/padded-blocks': ['error', 'never'],
       '@stylistic/quote-props': ['error', 'consistent'],
