@@ -25,9 +25,10 @@
   },
   "homepage": "https://github.com/Bjorn248/scca_classifier#readme",
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@stylistic/eslint-plugin": "^6.0.1",
     "cssnano": "^9.8.0",
     "eslint": "^10.16.0",
-    "eslint-config-google": "^0.14.0",
     "globals": "^17.15.0",
     "html-minifier": "^4.0.0",
     "javascript-natural-sort": "^0.7.1",
