@@ -1,0 +1,13 @@
+# Dependabot opens pull requests for new versions of the GitHub Actions in .github/workflows.
+# For more information see: https://docs.github.com/en/code-security/dependabot/dependabot-version-updates
+
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      github-actions:
+        patterns:
+          - "*"
