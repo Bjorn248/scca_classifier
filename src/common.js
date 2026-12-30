@@ -4702,6 +4702,29 @@ const allSoloCars = {
       '2022': ['fs', 'bst', 'xp', 'xa', 'sm'],
     },
   },
+  'Kit Cars': {
+    'Brunton Stalker': {
+      'all': ['dm', 'em'],
+    },
+    'DF Goblin': {
+      'all': ['dm', 'em'],
+    },
+    'Exomotive Exocet': {
+      'all': ['dm', 'em'],
+    },
+    'Factory Five Racing 818 (S & R)': {
+      'all': ['dm', 'em'],
+    },
+    'Superlight SL-C': {
+      'all': ['dm', 'em'],
+    },
+    'Sylvia Sports Cars J15': {
+      'all': ['dm', 'em'],
+    },
+    'Ultima GTR': {
+      'all': ['dm', 'em'],
+    },
+  },
   'Lamborghini': {
     'Gallardo': {
       '2003': ['ss', 'ssp', 'ssm', 'xp', 'xu'],
@@ -9642,37 +9665,15 @@ function highlightAndFilterM() { // eslint-disable-line no-unused-vars
     const providedYear = sessionStorage.getItem('year');
 
     const subClasses = allSoloCars[providedMake][providedModel][providedYear];
-    let subClass = '';
-    for (let i = 0; i < subClasses.length; i++) {
-      if (subClasses[i] == 'am') {
-        subClass = 'am';
-        break;
-      }
-      if (subClasses[i] == 'bm') {
-        subClass = 'bm';
-        break;
-      }
-      if (subClasses[i] == 'cm') {
-        subClass = 'cm';
-        break;
-      }
-      if (subClasses[i] == 'dm') {
-        subClass = 'dm';
-        break;
-      }
-      if (subClasses[i] == 'em') {
-        subClass = 'em';
-        break;
-      }
-      if (subClasses[i] == 'fm') {
-        subClass = 'fm';
-        break;
-      }
-    }
+    // A car can be eligible for more than one Modified class, for example DM and EM
+    const modifiedClasses = ['am', 'bm', 'cm', 'dm', 'em', 'fm'];
+    const eligibleClasses = subClasses.filter((subClass) => modifiedClasses.includes(subClass));
 
-    const smOverviewSubclass = document.getElementById(subClass + 'Overview');
-    if (smOverviewSubclass != null) {
-      smOverviewSubclass.classList.add('highlighted');
+    for (const subClass of eligibleClasses) {
+      const mOverviewSubclass = document.getElementById(subClass + 'Overview');
+      if (mOverviewSubclass != null) {
+        mOverviewSubclass.classList.add('highlighted');
+      }
     }
 
     if (!document.getElementById('subClass')) {
@@ -9680,7 +9681,7 @@ function highlightAndFilterM() { // eslint-disable-line no-unused-vars
       newDiv.setAttribute('id', 'subClass');
       const specificClass = document.getElementById('mSubclass');
       if (specificClass != null) {
-        const newChild = document.createTextNode(subClass.toUpperCase());
+        const newChild = document.createTextNode(eligibleClasses.join(', ').toUpperCase());
         newDiv.appendChild(newChild);
         specificClass.insertBefore(newDiv, null);
       }
