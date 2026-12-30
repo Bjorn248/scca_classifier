@@ -1,4 +1,4 @@
-# This workflow will lint the javascript on pull requests to master
+# This workflow will lint the javascript and build the website on pull requests to main
 # For more information see: https://help.github.com/actions/language-and-framework-guides/using-nodejs-with-github-actions
 
 name: Lint
@@ -20,3 +20,4 @@ jobs:
         node-version: 24
     - run: npm ci
     - run: npm run lint
+    - run: npm run build
