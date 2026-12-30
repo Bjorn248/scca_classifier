@@ -31,7 +31,7 @@ function minify_html {
   file_full_path=$1
   src_stripped=${file_full_path#./src}
   echo "minifying HTML for $file_full_path"
-  ./node_modules/html-minifier/cli.js --collapse-whitespace --remove-comments --remove-optional-tags --remove-redundant-attributes --remove-script-type-attributes --remove-tag-whitespace --use-short-doctype "$file_full_path" -o "build/$src_stripped"
+  ./node_modules/html-minifier/cli.js --collapse-whitespace --remove-comments --remove-optional-tags --remove-redundant-attributes --remove-default-type-attributes --remove-tag-whitespace --use-short-doctype "$file_full_path" -o "build/$src_stripped"
 }
 
 function minify_css {
