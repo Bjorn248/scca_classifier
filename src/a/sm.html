@@ -302,6 +302,99 @@ is unrestricted. Non-standard tow hooks shall serve no other function.
           
         </h3>
         
+        
+        <div id="smWingCalculator" class="weightCalc">
+          <h3 class="weightCalcTitle">Wing Area Calculator</h3>
+          <p class="weightCalcNote">
+            Calculates the wing and canard area from Section 16.1.K and the Wing Area Computation in
+            Section 12 (maximum chord &times; maximum span of each element). The limit is 8 sq. ft. for
+            wings and canards together, and 15% of that (1.2 sq. ft.) for canards. This is a planning
+            aid &mdash; always verify against the current rulebook.
+          </p>
+          <fieldset>
+            <p>
+              <label for="smwaChord1">Wing element 1 chord (inches):</label>
+              <input type="number" id="smwaChord1" min="0" step="any" oninput="smwaCalculate();">
+            </p>
+            <p>
+              <label for="smwaSpan1">Wing element 1 span (inches):</label>
+              <input type="number" id="smwaSpan1" min="0" step="any" oninput="smwaCalculate();">
+            </p>
+            <p>
+              <label for="smwaChord2">Wing element 2 chord (inches, if used):</label>
+              <input type="number" id="smwaChord2" min="0" step="any" oninput="smwaCalculate();">
+            </p>
+            <p>
+              <label for="smwaSpan2">Wing element 2 span (inches, if used):</label>
+              <input type="number" id="smwaSpan2" min="0" step="any" oninput="smwaCalculate();">
+            </p>
+            <p>
+              <label for="smwaCanardCount">Number of canards:</label>
+              <input type="number" id="smwaCanardCount" min="0" step="1" value="0" oninput="smwaCalculate();">
+            </p>
+            <p class="smwaCanardRow">
+              <label for="smwaCanardChord">Chord of each canard (inches):</label>
+              <input type="number" id="smwaCanardChord" min="0" step="any" oninput="smwaCalculate();">
+            </p>
+            <p class="smwaCanardRow">
+              <label for="smwaCanardSpan">Span of each canard (inches):</label>
+              <input type="number" id="smwaCanardSpan" min="0" step="any" oninput="smwaCalculate();">
+            </p>
+          </fieldset>
+          <p class="weightCalcResult">Total area: <span id="smwaTotal">&mdash;</span></p>
+          <p class="weightCalcResult smwaCanardRow">Canard area: <span id="smwaCanard">&mdash;</span></p>
+        </div>
+        <script>
+          (function() {
+            var SQ_IN_PER_SQ_FT = 144;
+            var TOTAL_LIMIT = 8 * SQ_IN_PER_SQ_FT;
+            var CANARD_LIMIT = 0.15 * TOTAL_LIMIT;
+            function el(id) {
+              return document.getElementById(id);
+            }
+            // An empty pair is not used (area 0). A pair with one missing or negative value is NaN.
+            function area(chordId, spanId) {
+              var chord = el(chordId);
+              var span = el(spanId);
+              if (chord.value === '' && span.value === '' && !chord.validity.badInput && !span.validity.badInput) {
+                return 0;
+              }
+              var c = parseFloat(chord.value);
+              var s = parseFloat(span.value);
+              return c >= 0 && s >= 0 ? c * s : NaN;
+            }
+            function show(id, sqIn, limit) {
+              var result = el(id);
+              var valid = sqIn > 0;
+              // The small tolerance prevents floating point errors at the limit.
+              var over = valid && sqIn > limit + 1e-6;
+              result.textContent = valid ?
+                (sqIn / SQ_IN_PER_SQ_FT).toFixed(2) + ' sq. ft. (' + sqIn.toFixed(1) + ' sq. in.) — ' +
+                (over ? 'over the limit' : 'within the limit') :
+                '—';
+              result.classList.toggle('overLimit', over);
+            }
+            window.smwaCalculate = function() {
+              var count = el('smwaCanardCount').value === '' ? 0 : Number(el('smwaCanardCount').value);
+              if (count < 0 || count % 1 !== 0 || el('smwaCanardCount').validity.badInput) {
+                count = NaN;
+              }
+              document.querySelectorAll('.smwaCanardRow').forEach(function(row) {
+                row.style.display = count === 0 ? 'none' : '';
+              });
+              var canards = 0;
+              if (count !== 0) {
+                // Canards that do not have dimensions make the total unknown, not zero.
+                canards = (area('smwaCanardChord', 'smwaCanardSpan') || NaN) * count;
+              }
+              var wings = area('smwaChord1', 'smwaSpan1') + area('smwaChord2', 'smwaSpan2');
+              show('smwaTotal', wings + canards, TOTAL_LIMIT);
+              show('smwaCanard', canards, CANARD_LIMIT);
+            };
+            smwaCalculate();
+          })();
+        </script>
+        
       </div>
       <br>
       <button class="button yesButton" onclick="setState(['streetmodifiedAllowed', 'smCarAnsweredIndex'], [true, 1]); hideItem('streetmodifiedAllowed'); evalSessionStorage('smCar'); window.scroll(0,0);">Yes</button>
@@ -461,6 +554,7 @@ less will NOT receive the weight adjustment as stated in the SM class.
             smwcCalculate();
           })();
         </script>
+        
         
       </div>
       <br>
