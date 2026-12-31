@@ -90,5 +90,6 @@ Look for them again in each new rulebook.
   not in Appendix A.
 - The `Kit Cars` make has the kit cars that are approved for DM and EM. The list is in
   Section 18.1.A.1 of the rulebook, not in Appendix A. Thus the scripts do not read it, and you
-  must compare it manually. The Brunton Stalker is not in this list. It is in the data because it
-  is a Lotus 7 type car that competes in DM and EM at the Solo Nationals (clones, Section 18.1.A.2).
+  must compare it manually. The Stalker (Stalker Cars, before that Brunton Auto) is not in this
+  list. It is in the data because it is a Lotus 7 type car that competes in DM and EM at the Solo
+  Nationals (clones, Section 18.1.A.2).

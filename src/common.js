@@ -4703,9 +4703,6 @@ const allSoloCars = {
     },
   },
   'Kit Cars': {
-    'Brunton Stalker': {
-      'all': ['dm', 'em'],
-    },
     'DF Goblin': {
       'all': ['dm', 'em'],
     },
@@ -4713,6 +4710,9 @@ const allSoloCars = {
       'all': ['dm', 'em'],
     },
     'Factory Five Racing 818 (S & R)': {
+      'all': ['dm', 'em'],
+    },
+    'Stalker': {
       'all': ['dm', 'em'],
     },
     'Superlight SL-C': {
