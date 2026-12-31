@@ -9703,38 +9703,20 @@ function highlightAndFilterSP() { // eslint-disable-line no-unused-vars
     const providedYear = sessionStorage.getItem('year');
 
     const subClasses = allSoloCars[providedMake][providedModel][providedYear];
-    let subClass = '';
-    for (let i = 0; i < subClasses.length; i++) {
-      if (subClasses[i] == 'ssp') {
-        subClass = 'ssp';
-        break;
-      }
-      if (subClasses[i] == 'csp') {
-        subClass = 'csp';
-        break;
-      }
-      if (subClasses[i] == 'dsp') {
-        subClass = 'dsp';
-        break;
-      }
-      if (subClasses[i] == 'esp') {
-        subClass = 'esp';
-        break;
-      }
-      if (subClasses[i] == 'fsp') {
-        subClass = 'fsp';
-        break;
-      }
-    }
+    // A car can be in two Street Prepared classes, one for Full Prep and one for Limited Prep
+    const spClasses = ['ssp', 'csp', 'dsp', 'esp', 'fsp'];
+    const eligibleClasses = spClasses.filter((spClass) => subClasses.includes(spClass));
 
-    const spOverviewSubclass = document.getElementById(subClass + 'Overview');
-    if (spOverviewSubclass != null) {
-      spOverviewSubclass.classList.add('highlighted');
-    }
+    for (const subClass of eligibleClasses) {
+      const spOverviewSubclass = document.getElementById(subClass + 'Overview');
+      if (spOverviewSubclass != null) {
+        spOverviewSubclass.classList.add('highlighted');
+      }
 
-    const spWeightSubclass = document.getElementById(subClass + 'Weight');
-    if (spWeightSubclass != null) {
-      spWeightSubclass.classList.add('highlighted');
+      const spWeightSubclass = document.getElementById(subClass + 'Weight');
+      if (spWeightSubclass != null) {
+        spWeightSubclass.classList.add('highlighted');
+      }
     }
 
     if (!document.getElementById('subClass')) {
@@ -9742,7 +9724,7 @@ function highlightAndFilterSP() { // eslint-disable-line no-unused-vars
       newDiv.setAttribute('id', 'subClass');
       const specificClass = document.getElementById('spSubclass');
       if (specificClass != null) {
-        const newChild = document.createTextNode(subClass.toUpperCase());
+        const newChild = document.createTextNode(eligibleClasses.join(', ').toUpperCase());
         newDiv.appendChild(newChild);
         specificClass.insertBefore(newDiv, null);
       }
