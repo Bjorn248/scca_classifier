@@ -9225,136 +9225,67 @@ function lookupMakeModelYear() { // eslint-disable-line no-unused-vars
 }
 
 /**
- * Informs a user which subclass they are eligible for
- * based on their make, model, and year selection on certain questions
- * It either highlights a subclass or it hides/shows certain information based on subclass
- * or model year
- * This function is specific to street pages
+ * Highlights each class of a category that the selected car is eligible for.
+ * It can also add these classes to the result of the questionnaire.
+ * A car can be eligible for more than one class of a category, for example
+ * SM and SMF, or one Street Prepared class for Full Prep and one for Limited Prep.
+ * @param {Array} categoryClasses is an array of the class codes of the category, in the order to show them
+ * @param {Array} idSuffixes is an array of the text after the class code in the ids of the elements to highlight
+ * @param {String} resultId is the id of the element that shows the eligible classes, if the page has one
  */
-function highlightAndFilterStreet() { // eslint-disable-line no-unused-vars
-  if (sessionStorage.getItem('make') && sessionStorage.getItem('model') && sessionStorage.getItem('year')) {
-    const providedMake = sessionStorage.getItem('make');
-    const providedModel = sessionStorage.getItem('model');
-    const providedYear = sessionStorage.getItem('year');
+function highlightEligibleClasses(categoryClasses, idSuffixes, resultId = null) {
+  const providedMake = sessionStorage.getItem('make');
+  const providedModel = sessionStorage.getItem('model');
+  const providedYear = sessionStorage.getItem('year');
+  if (!providedMake || !providedModel || !providedYear) {
+    return;
+  }
 
-    const subClasses = allSoloCars[providedMake][providedModel][providedYear];
-    let subClass = '';
-    for (let i = 0; i < subClasses.length; i++) {
-      if (subClasses[i] == 'ssr') {
-        subClass = 'ssr';
-        break;
-      }
-      if (subClasses[i] == 'ss') {
-        subClass = 'ss';
-        break;
-      }
-      if (subClasses[i] == 'as') {
-        subClass = 'as';
-        break;
-      }
-      if (subClasses[i] == 'bs') {
-        subClass = 'bs';
-        break;
-      }
-      if (subClasses[i] == 'cs') {
-        subClass = 'cs';
-        break;
-      }
-      if (subClasses[i] == 'ds') {
-        subClass = 'ds';
-        break;
-      }
-      if (subClasses[i] == 'es') {
-        subClass = 'es';
-        break;
-      }
-      if (subClasses[i] == 'fs') {
-        subClass = 'fs';
-        break;
-      }
-      if (subClasses[i] == 'gs') {
-        subClass = 'gs';
-        break;
-      }
-      if (subClasses[i] == 'hs') {
-        subClass = 'hs';
-        break;
+  const carClasses = allSoloCars[providedMake][providedModel][providedYear];
+  const eligibleClasses = categoryClasses.filter((categoryClass) => carClasses.includes(categoryClass));
+
+  for (const eligibleClass of eligibleClasses) {
+    for (const idSuffix of idSuffixes) {
+      const element = document.getElementById(eligibleClass + idSuffix);
+      if (element != null) {
+        element.classList.add('highlighted');
       }
     }
+  }
 
-    const streetOverviewSubclass = document.getElementById(subClass + 'StreetOverview');
-    if (streetOverviewSubclass != null) {
-      streetOverviewSubclass.classList.add('highlighted');
-    }
-
-    if (!document.getElementById('subClass')) {
-      const newDiv = document.createElement('div');
-      newDiv.setAttribute('id', 'subClass');
-      const specificClass = document.getElementById('{{ range . }}{{if stringEqual .Name "Street"}}{{ toVarName .Name }}Subclass'{{ end }}{{ end }});
-      if (specificClass != null) {
-        const newChild = document.createTextNode(subClass.toUpperCase());
-        newDiv.appendChild(newChild);
-        specificClass.insertBefore(newDiv, null);
-      }
-    }
+  const resultElement = resultId && document.getElementById(resultId);
+  if (resultElement && !document.getElementById('subClass')) {
+    const newDiv = document.createElement('div');
+    newDiv.setAttribute('id', 'subClass');
+    newDiv.appendChild(document.createTextNode(eligibleClasses.join(', ').toUpperCase()));
+    resultElement.appendChild(newDiv);
   }
 }
 
 /**
- * Informs a user which subclass they are eligible for
- * based on their make, model, and year selection on certain questions
- * It either highlights a subclass or it hides/shows certain information based on subclass
- * or model year.
- * This function is specific to street touring pages
+ * Shows the user the Street classes that their car is eligible for
+ */
+function highlightAndFilterStreet() { // eslint-disable-line no-unused-vars
+  highlightEligibleClasses(
+      ['ssr', 'ss', 'as', 'bs', 'cs', 'ds', 'es', 'fs', 'gs', 'hs'],
+      ['StreetOverview'],
+      '{{ range . }}{{if stringEqual .Name "Street"}}{{ toVarName .Name }}Subclass'{{ end }}{{ end }},
+  );
+}
+
+/**
+ * Shows the user the Street Touring classes that their car is eligible for,
+ * and the ECU rules that apply to the model year of the car
  */
 function highlightAndFilterStreetTouring() { // eslint-disable-line no-unused-vars
-  if (sessionStorage.getItem('make') && sessionStorage.getItem('model') && sessionStorage.getItem('year')) {
-    const providedMake = sessionStorage.getItem('make');
-    const providedModel = sessionStorage.getItem('model');
-    const providedYear = sessionStorage.getItem('year');
+  highlightEligibleClasses(
+      ['sst', 'ast', 'bst', 'cst', 'dst', 'est', 'gst'],
+      ['Overview', 'Tires', 'Wheels'],
+      '{{ range . }}{{if stringEqual .Name "Street Touring"}}{{ toVarName .Name }}Subclass'{{ end }}{{ end }},
+  );
 
-    const subClasses = allSoloCars[providedMake][providedModel][providedYear];
-    let subClass = '';
-    for (let i = 0; i < subClasses.length; i++) {
-      // Street Touring Subclasses
-      if (subClasses[i] == 'est') {
-        subClass = 'est';
-        break;
-      }
-      if (subClasses[i] == 'cst') {
-        subClass = 'cst';
-        break;
-      }
-      if (subClasses[i] == 'dst') {
-        subClass = 'dst';
-        break;
-      }
-      if (subClasses[i] == 'bst') {
-        subClass = 'bst';
-        break;
-      }
-      if (subClasses[i] == 'gst') {
-        subClass = 'gst';
-        break;
-      }
-      if (subClasses[i] == 'sst') {
-        subClass = 'sst';
-        break;
-      }
-    }
-    const tireElement = document.getElementById(subClass + 'Tires');
-    if (tireElement != null) {
-      tireElement.classList.add('highlighted');
-    }
-    const wheelElement = document.getElementById(subClass + 'Wheels');
-    if (wheelElement != null) {
-      wheelElement.classList.add('highlighted');
-    }
-    const stOverviewSubclass = document.getElementById(subClass + 'Overview');
-    if (stOverviewSubclass != null) {
-      stOverviewSubclass.classList.add('highlighted');
-    }
-
+  const providedYear = sessionStorage.getItem('year');
+  if (sessionStorage.getItem('make') && sessionStorage.getItem('model') && providedYear) {
     if (Number(providedYear) < 2005) {
       const twoThousandFiveECUElement = document.getElementById('2005orOlderECU');
       if (twoThousandFiveECUElement != null) {
@@ -9368,292 +9299,49 @@ function highlightAndFilterStreetTouring() { // eslint-disable-line no-unused-va
         nineteenNinetyFiveECUElement.style.display = 'block';
       }
     }
-
-    if (!document.getElementById('subClass')) {
-      const newDiv = document.createElement('div');
-      newDiv.setAttribute('id', 'subClass');
-      const specificClass = document.getElementById('{{ range . }}{{if stringEqual .Name "Street Touring"}}{{ toVarName .Name }}Subclass'{{ end }}{{ end }});
-      if (specificClass != null) {
-        const newChild = document.createTextNode(subClass.toUpperCase());
-        newDiv.appendChild(newChild);
-        specificClass.insertBefore(newDiv, null);
-      }
-    }
   }
 }
 
 /**
- * Informs a user which subclass they are eligible for
- * based on their make, model, and year selection on certain questions
- * It either highlights a subclass or it hides/shows certain information based on subclass
- * or model year
- * This function is specific to xtreme pages
+ * Shows the user the Xtreme Street classes that their car is eligible for
  */
 function highlightAndFilterXtremeStreet() { // eslint-disable-line no-unused-vars
-  if (sessionStorage.getItem('make') && sessionStorage.getItem('model') && sessionStorage.getItem('year')) {
-    const providedMake = sessionStorage.getItem('make');
-    const providedModel = sessionStorage.getItem('model');
-    const providedYear = sessionStorage.getItem('year');
-
-    const subClasses = allSoloCars[providedMake][providedModel][providedYear];
-    let subClass = '';
-    for (let i = 0; i < subClasses.length; i++) {
-      if (subClasses[i] == 'xa') {
-        subClass = 'xa';
-        break;
-      }
-      if (subClasses[i] == 'xb') {
-        subClass = 'xb';
-        break;
-      }
-      if (subClasses[i] == 'xu') {
-        subClass = 'xu';
-        break;
-      }
-    }
-
-    const xtremeStreetOverviewSubclass = document.getElementById(subClass + 'Overview');
-    if (xtremeStreetOverviewSubclass != null) {
-      xtremeStreetOverviewSubclass.classList.add('highlighted');
-    }
-
-    const xtremeStreetWeightSubclass = document.getElementById(subClass + 'Weight');
-    if (xtremeStreetWeightSubclass != null) {
-      xtremeStreetWeightSubclass.classList.add('highlighted');
-    }
-  }
+  highlightEligibleClasses(['xa', 'xb', 'xu'], ['Overview', 'Weight']);
 }
 
 /**
- * Informs a user which subclass they are eligible for
- * based on their make, model, and year selection on certain questions
- * It either highlights a subclass or it hides/shows certain information based on subclass
- * or model year
- * This function is specific to CAM pages
+ * Shows the user the CAM classes that their car is eligible for
  */
 function highlightAndFilterCAM() { // eslint-disable-line no-unused-vars
-  if (sessionStorage.getItem('make') && sessionStorage.getItem('model') && sessionStorage.getItem('year')) {
-    const providedMake = sessionStorage.getItem('make');
-    const providedModel = sessionStorage.getItem('model');
-    const providedYear = sessionStorage.getItem('year');
-
-    const subClasses = allSoloCars[providedMake][providedModel][providedYear];
-    let subClass = '';
-    for (let i = 0; i < subClasses.length; i++) {
-      if (subClasses[i] == 'cams') {
-        subClass = 'cams';
-        break;
-      }
-      if (subClasses[i] == 'camt') {
-        subClass = 'camt';
-        break;
-      }
-      if (subClasses[i] == 'camc') {
-        subClass = 'camc';
-        break;
-      }
-    }
-
-    const camOverviewSubclass = document.getElementById(subClass + 'Overview');
-    if (camOverviewSubclass != null) {
-      camOverviewSubclass.classList.add('highlighted');
-    }
-
-    const camWeightSubclass = document.getElementById(subClass + 'Weight');
-    if (camWeightSubclass != null) {
-      camWeightSubclass.classList.add('highlighted');
-    }
-  }
+  highlightEligibleClasses(['camc', 'camt', 'cams'], ['Overview', 'Weight']);
 }
 
 /**
- * Informs a user which subclass they are eligible for
- * based on their make, model, and year selection on certain questions
- * It either highlights a subclass or it hides/shows certain information based on subclass
- * or model year
- * This function is specific to SM pages
+ * Shows the user the Street Modified classes that their car is eligible for
  */
 function highlightAndFilterSM() { // eslint-disable-line no-unused-vars
-  if (sessionStorage.getItem('make') && sessionStorage.getItem('model') && sessionStorage.getItem('year')) {
-    const providedMake = sessionStorage.getItem('make');
-    const providedModel = sessionStorage.getItem('model');
-    const providedYear = sessionStorage.getItem('year');
-
-    const subClasses = allSoloCars[providedMake][providedModel][providedYear];
-    let subClass = '';
-    for (let i = 0; i < subClasses.length; i++) {
-      if (subClasses[i] == 'ssm') {
-        subClass = 'ssm';
-        break;
-      }
-      if (subClasses[i] == 'sm') {
-        subClass = 'sm';
-        break;
-      }
-      if (subClasses[i] == 'smf') {
-        subClass = 'smf';
-        break;
-      }
-    }
-
-    const smOverviewSubclass = document.getElementById(subClass + 'Overview');
-    if (smOverviewSubclass != null) {
-      smOverviewSubclass.classList.add('highlighted');
-    }
-
-    const smWeightSubclass = document.getElementById(subClass + 'Weight');
-    if (smWeightSubclass != null) {
-      smWeightSubclass.classList.add('highlighted');
-    }
-
-    if (!document.getElementById('subClass')) {
-      const newDiv = document.createElement('div');
-      newDiv.setAttribute('id', 'subClass');
-      const specificClass = document.getElementById('smSubclass');
-      if (specificClass != null) {
-        const newChild = document.createTextNode(subClass.toUpperCase());
-        newDiv.appendChild(newChild);
-        specificClass.insertBefore(newDiv, null);
-      }
-    }
-  }
+  highlightEligibleClasses(['ssm', 'sm', 'smf'], ['Overview', 'Weight'], 'smSubclass');
 }
 
 /**
- * Informs a user which subclass they are eligible for
- * based on their make, model, and year selection on certain questions
- * It either highlights a subclass or it hides/shows certain information based on subclass
- * or model year
- * This function is specific to SM pages
+ * Shows the user the Modified classes that their car is eligible for
  */
 function highlightAndFilterM() { // eslint-disable-line no-unused-vars
-  if (sessionStorage.getItem('make') && sessionStorage.getItem('model') && sessionStorage.getItem('year')) {
-    const providedMake = sessionStorage.getItem('make');
-    const providedModel = sessionStorage.getItem('model');
-    const providedYear = sessionStorage.getItem('year');
-
-    const subClasses = allSoloCars[providedMake][providedModel][providedYear];
-    // A car can be eligible for more than one Modified class, for example DM and EM
-    const modifiedClasses = ['am', 'bm', 'cm', 'dm', 'em', 'fm'];
-    const eligibleClasses = subClasses.filter((subClass) => modifiedClasses.includes(subClass));
-
-    for (const subClass of eligibleClasses) {
-      const mOverviewSubclass = document.getElementById(subClass + 'Overview');
-      if (mOverviewSubclass != null) {
-        mOverviewSubclass.classList.add('highlighted');
-      }
-    }
-
-    if (!document.getElementById('subClass')) {
-      const newDiv = document.createElement('div');
-      newDiv.setAttribute('id', 'subClass');
-      const specificClass = document.getElementById('mSubclass');
-      if (specificClass != null) {
-        const newChild = document.createTextNode(eligibleClasses.join(', ').toUpperCase());
-        newDiv.appendChild(newChild);
-        specificClass.insertBefore(newDiv, null);
-      }
-    }
-  }
+  highlightEligibleClasses(['am', 'bm', 'cm', 'dm', 'em', 'fm'], ['Overview'], 'mSubclass');
 }
 
 /**
- * Informs a user which subclass they are eligible for
- * based on their make, model, and year selection on certain questions
- * It either highlights a subclass or it hides/shows certain information based on subclass
- * or model year
- * This function is specific to SP pages
+ * Shows the user the Street Prepared classes that their car is eligible for
  */
 function highlightAndFilterSP() { // eslint-disable-line no-unused-vars
-  if (sessionStorage.getItem('make') && sessionStorage.getItem('model') && sessionStorage.getItem('year')) {
-    const providedMake = sessionStorage.getItem('make');
-    const providedModel = sessionStorage.getItem('model');
-    const providedYear = sessionStorage.getItem('year');
-
-    const subClasses = allSoloCars[providedMake][providedModel][providedYear];
-    // A car can be in two Street Prepared classes, one for Full Prep and one for Limited Prep
-    const spClasses = ['ssp', 'csp', 'dsp', 'esp', 'fsp'];
-    const eligibleClasses = spClasses.filter((spClass) => subClasses.includes(spClass));
-
-    for (const subClass of eligibleClasses) {
-      const spOverviewSubclass = document.getElementById(subClass + 'Overview');
-      if (spOverviewSubclass != null) {
-        spOverviewSubclass.classList.add('highlighted');
-      }
-
-      const spWeightSubclass = document.getElementById(subClass + 'Weight');
-      if (spWeightSubclass != null) {
-        spWeightSubclass.classList.add('highlighted');
-      }
-    }
-
-    if (!document.getElementById('subClass')) {
-      const newDiv = document.createElement('div');
-      newDiv.setAttribute('id', 'subClass');
-      const specificClass = document.getElementById('spSubclass');
-      if (specificClass != null) {
-        const newChild = document.createTextNode(eligibleClasses.join(', ').toUpperCase());
-        newDiv.appendChild(newChild);
-        specificClass.insertBefore(newDiv, null);
-      }
-    }
-  }
+  highlightEligibleClasses(['ssp', 'csp', 'dsp', 'esp', 'fsp'], ['Overview', 'Weight'], 'spSubclass');
 }
 
 /**
- * Informs a user which subclass they are eligible for
- * based on their make, model, and year selection on certain questions
- * It either highlights a subclass or it hides/shows certain information based on subclass
- * or model year
- * This function is specific to P pages
+ * Shows the user the Prepared classes that their car is eligible for
  */
 function highlightAndFilterP() { // eslint-disable-line no-unused-vars
-  if (sessionStorage.getItem('make') && sessionStorage.getItem('model') && sessionStorage.getItem('year')) {
-    const providedMake = sessionStorage.getItem('make');
-    const providedModel = sessionStorage.getItem('model');
-    const providedYear = sessionStorage.getItem('year');
-
-    const subClasses = allSoloCars[providedMake][providedModel][providedYear];
-    let subClass = '';
-    for (let i = 0; i < subClasses.length; i++) {
-      if (subClasses[i] == 'xp') {
-        subClass = 'xp';
-        break;
-      }
-      if (subClasses[i] == 'cp') {
-        subClass = 'cp';
-        break;
-      }
-      if (subClasses[i] == 'dp') {
-        subClass = 'dp';
-        break;
-      }
-      if (subClasses[i] == 'ep') {
-        subClass = 'ep';
-        break;
-      }
-      if (subClasses[i] == 'fp') {
-        subClass = 'fp';
-        break;
-      }
-    }
-
-    const pOverviewSubclass = document.getElementById(subClass + 'Overview');
-    if (pOverviewSubclass != null) {
-      pOverviewSubclass.classList.add('highlighted');
-    }
-
-    if (!document.getElementById('subClass')) {
-      const newDiv = document.createElement('div');
-      newDiv.setAttribute('id', 'subClass');
-      const specificClass = document.getElementById('pSubclass');
-      if (specificClass != null) {
-        const newChild = document.createTextNode(subClass.toUpperCase());
-        newDiv.appendChild(newChild);
-        specificClass.insertBefore(newDiv, null);
-      }
-    }
-  }
+  highlightEligibleClasses(['xp', 'cp', 'dp', 'ep', 'fp'], ['Overview'], 'pSubclass');
 }
 
 /**
